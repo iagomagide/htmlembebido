@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAD Lista - Estrutura de Datos Lineal | Exemplo interactivo</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .card {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .header {
+            background: linear-gradient(95deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 1.5rem 2rem;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .header h1 span {
+            background: #facc15;
+            color: #1e1b4b;
+            font-size: 0.8rem;
+            font-weight: bold;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+        }
+
+        .header p {
+            margin: 0.5rem 0 0;
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        /* dúas columnas */
+        .demo-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.8rem;
+            padding: 2rem;
+        }
+
+        /* panel de control */
+        .control-panel {
+            flex: 1.2;
+            min-width: 260px;
+            background: #f8fafc;
+            border-radius: 1.5rem;
+            padding: 1.4rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .control-panel h3 {
+            margin: 0 0 1rem 0;
+            color: #1e1b4b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-left: 4px solid #7c3aed;
+            padding-left: 12px;
+        }
+
+        .input-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            font-family: monospace;
+            transition: 0.2s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #7c3aed;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+        }
+
+        .buttons-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 1rem 0;
+        }
+
+        button {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            padding: 8px 14px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+            color: #1e293b;
+        }
+
+        button i {
+            font-style: normal;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #4f46e5;
+            border: none;
+            color: white;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: #4338ca;
+            transform: scale(0.96);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            border: none;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            border: none;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+        }
+
+        .info-badge {
+            background: #e2e8f0;
+            padding: 8px;
+            border-radius: 16px;
+            font-size: 0.75rem;
+            text-align: center;
+            margin-top: 16px;
+            color: #0f172a;
+        }
+
+        /* visualización da lista */
+        .list-visual {
+            flex: 2;
+            min-width: 300px;
+            background: #0f172a;
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            box-shadow: 0 20px 30px -12px black;
+        }
+
+        .list-title {
+            font-weight: 700;
+            text-align: center;
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            background: #1e293b;
+            padding: 6px;
+            border-radius: 60px;
+        }
+
+        .list-container {
+            background: #020617;
+            border-radius: 1rem;
+            padding: 16px;
+            min-height: 380px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border: 1px solid #334155;
+        }
+
+        .list-item {
+            background: linear-gradient(95deg, #a855f7, #7c3aed);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'SF Mono', monospace;
+            font-weight: 500;
+            transition: all 0.15s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            gap: 12px;
+        }
+
+        .item-content {
+            word-break: break-word;
+            flex: 1;
+            font-size: 0.95rem;
+        }
+
+        .item-index {
+            background: #1e1b4b;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            font-family: monospace;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .item-actions button {
+            background: rgba(0, 0, 0, 0.3);
+            border: none;
+            color: white;
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            border-radius: 30px;
+            backdrop-filter: blur(2px);
+        }
+
+        .item-actions button:hover {
+            background: rgba(0, 0, 0, 0.6);
+            transform: scale(0.95);
+        }
+
+        .empty-list {
+            text-align: center;
+            color: #94a3b8;
+            padding: 40px 0;
+            font-style: italic;
+        }
+
+        .legend {
+            background: #f1f5f9;
+            padding: 0.8rem 2rem;
+            border-top: 1px solid #cbd5e1;
+            font-size: 0.8rem;
+            color: #334155;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 12px;
+            background: #f8fafc;
+            color: #475569;
+        }
+
+        @media (max-width: 800px) {
+            .demo-area {
+                flex-direction: column;
+            }
+            .item-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">
+        <h1>
+            📋 TAD Lista (secuencia ordenada)
+            <span>indexada · dinámica · lineal</span>
+        </h1>
+        <p>🎯 Metáfora: unha <strong>lista de tarefas</strong> onde podes engadir, eliminar, consultar ou mover elementos en calquera posición.</p>
+    </div>
+
+    <div class="demo-area">
+        <!-- Panel de operacións da lista -->
+        <div class="control-panel">
+            <h3>📌 Operacións da Lista</h3>
+            <div class="input-group">
+                <label>🔤 Valor / texto do elemento</label>
+                <input type="text" id="itemValue" placeholder="Ex: 'Estudar TAD', 'Comprar pan'">
+            </div>
+            <div class="input-group">
+                <label>🔢 Índice (posición, 0 = primeiro)</label>
+                <input type="number" id="itemIndex" value="0" step="1" min="0">
+            </div>
+
+            <div class="buttons-group">
+                <button id="addFirstBtn" class="btn-primary"><i>⬅️➕</i> Engadir ó inicio</button>
+                <button id="addLastBtn" class="btn-primary"><i>➕➡️</i> Engadir ó final</button>
+                <button id="addAtBtn" class="btn-primary"><i>📍➕</i> Engadir no índice</button>
+            </div>
+            <div class="buttons-group">
+                <button id="removeFirstBtn" class="btn-danger"><i>⏪❌</i> Eliminar primeiro</button>
+                <button id="removeLastBtn" class="btn-danger"><i>❌⏩</i> Eliminar último</button>
+                <button id="removeAtBtn" class="btn-danger"><i>🎯❌</i> Eliminar no índice</button>
+            </div>
+            <div class="buttons-group">
+                <button id="getBtn" class="btn-warning"><i>🔍</i> Consultar índice</button>
+                <button id="setBtn" class="btn-warning"><i>✏️</i> Modificar no índice</button>
+                <button id="clearBtn" style="background:#475569; border:none; color:white;"><i>🗑️</i> Baleirar lista</button>
+            </div>
+            <div class="info-badge">
+                📏 <strong>Tamaño actual:</strong> <span id="listSize">0</span> elementos<br>
+                🧠 <strong>TAD Lista:</strong> secuencia ordenada, acceso por índice, insercions/eliminacións en calquera posición.
+            </div>
+        </div>
+
+        <!-- Visualización gráfica da lista -->
+        <div class="list-visual">
+            <div class="list-title">
+                🧾 LISTA DE ELEMENTOS (orde secuencial)
+            </div>
+            <div class="list-container" id="listVisual">
+                <div class="empty-list">⚡ Lista baleira ⚡<br>→ Engade elementos usando os botóns ←</div>
+            </div>
+            <div class="list-title" style="margin-top: 12px; background: #2d3a5e;">
+                💡 Índices: 0 , 1 , 2 , ... (primeiro elemento é índice 0)
+            </div>
+        </div>
+    </div>
+
+    <div class="legend">
+        <div>✅ <strong>TAD Lista:</strong> operacións: engadir/eliminar/consultar por índice, engadir ao inicio/final, obter tamaño.</div>
+        <div>🎨 <strong>Visual:</strong> cada elemento ten o seu índice e botóns para eliminar individualmente.</div>
+    </div>
+    <footer>
+        🔁 A lista mantén a orde de inserción. Podes engadir en calquera posición e eliminar por índice. É unha estrutura lineal e secuencial.
+    </footer>
+</div>
+
+<script>
+    // ---------- IMPLEMENTACIÓN DO TAD LISTA (ARRAY SIMULADO) ----------
+    // Aínda que usamos un array internamente, expoñemos as operacións clásicas dun TAD Lista.
+    class TADLista {
+        constructor() {
+            this.elementos = [];   // almacenamento interno (pode ser array, lista ligada...)
+        }
+
+        // Devolve o número de elementos
+        size() {
+            return this.elementos.length;
+        }
+
+        // Engade ao final
+        append(valor) {
+            this.elementos.push(valor);
+        }
+
+        // Engade ao inicio
+        prepend(valor) {
+            this.elementos.unshift(valor);
+        }
+
+        // Inserta na posición índice (desprazando elementos á dereita)
+        insertAt(valor, indice) {
+            if (indice < 0) indice = 0;
+            if (indice > this.elementos.length) indice = this.elementos.length;
+            this.elementos.splice(indice, 0, valor);
+        }
+
+        // Elimina e devolve o primeiro elemento
+        removeFirst() {
+            if (this.isEmpty()) return null;
+            return this.elementos.shift();
+        }
+
+        // Elimina e devolve o último elemento
+        removeLast() {
+            if (this.isEmpty()) return null;
+            return this.elementos.pop();
+        }
+
+        // Elimina o elemento nun índice específico
+        removeAt(indice) {
+            if (indice < 0 || indice >= this.elementos.length) return null;
+            return this.elementos.splice(indice, 1)[0];
+        }
+
+        // Obtén o valor nun índice sen modificar a lista
+        get(indice) {
+            if (indice < 0 || indice >= this.elementos.length) return null;
+            return this.elementos[indice];
+        }
+
+        // Modifica o valor nun índice
+        set(indice, novoValor) {
+            if (indice < 0 || indice >= this.elementos.length) return false;
+            this.elementos[indice] = novoValor;
+            return true;
+        }
+
+        // Baleirar completamente a lista
+        clear() {
+            this.elementos = [];
+        }
+
+        isEmpty() {
+            return this.elementos.length === 0;
+        }
+
+        // Devolve unha copia da lista para renderizar
+        toArray() {
+            return [...this.elementos];
+        }
+    }
+
+    // ---------- ESTADO E RENDERIZACIÓN ----------
+    const lista = new TADLista();
+    let currentListVersion = 0; // só para refrescar
+
+    // Referencias DOM
+    const listContainer = document.getElementById('listVisual');
+    const listSizeSpan = document.getElementById('listSize');
+    const itemValueInput = document.getElementById('itemValue');
+    const itemIndexInput = document.getElementById('itemIndex');
+
+    // Función para renderizar a lista visualmente (cada elemento con botóns individuais)
+    function renderLista() {
+        const elementos = lista.toArray();
+        listSizeSpan.textContent = lista.size();
+
+        if (elementos.length === 0) {
+            listContainer.innerHTML = '<div class="empty-list">📭 Lista baleira<br>🔽 Engade elementos cos botóns 🔽</div>';
+            return;
+        }
+
+        listContainer.innerHTML = '';
+        for (let i = 0; i < elementos.length; i++) {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'list-item';
+
+            // parte esquerda: índice + contido
+            const contentSpan = document.createElement('div');
+            contentSpan.className = 'item-content';
+            contentSpan.innerHTML = `<span class="item-index">índice ${i}</span>  ${escapeHtml(elementos[i])}`;
+
+            // accións individuais
+            const actionsDiv = document.createElement('div');
+            actionsDiv.className = 'item-actions';
+
+            const removeBtn = document.createElement('button');
+            removeBtn.textContent = '❌ Eliminar';
+            removeBtn.title = `Eliminar elemento no índice ${i}`;
+            removeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                lista.removeAt(i);
+                renderLista();
+            });
+
+            const editBtn = document.createElement('button');
+            editBtn.textContent = '✏️ Editar';
+            editBtn.title = `Modificar elemento no índice ${i}`;
+            editBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const novoValor = prompt(`Editar elemento no índice ${i}:`, elementos[i]);
+                if (novoValor !== null && novoValor.trim() !== '') {
+                    lista.set(i, novoValor.trim());
+                    renderLista();
+                } else if (novoValor !== null && novoValor === '') {
+                    lista.set(i, '(baleiro)');
+                    renderLista();
+                }
+            });
+
+            actionsDiv.appendChild(removeBtn);
+            actionsDiv.appendChild(editBtn);
+            itemDiv.appendChild(contentSpan);
+            itemDiv.appendChild(actionsDiv);
+            listContainer.appendChild(itemDiv);
+        }
+    }
+
+    // utilidade para escapar HTML
+    function escapeHtml(str) {
+        if (str === undefined || str === null) return '';
+        return String(str).replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // obter valor do input
+    function getCurrentValue() {
+        let val = itemValueInput.value.trim();
+        if (val === '') {
+            alert('Por favor, introduce un texto para o elemento');
+            return null;
+        }
+        return val;
+    }
+
+    function getCurrentIndex() {
+        let idx = parseInt(itemIndexInput.value, 10);
+        if (isNaN(idx)) idx = 0;
+        if (idx < 0) idx = 0;
+        return idx;
+    }
+
+    // ------ Eventos dos botóns (Operacións do TAD Lista) ------
+    document.getElementById('addFirstBtn').addEventListener('click', () => {
+        const val = getCurrentValue();
+        if (val !== null) {
+            lista.prepend(val);
+            renderLista();
+            itemValueInput.value = '';
+        }
+    });
+
+    document.getElementById('addLastBtn').addEventListener('click', () => {
+        const val = getCurrentValue();
+        if (val !== null) {
+            lista.append(val);
+            renderLista();
+            itemValueInput.value = '';
+        }
+    });
+
+    document.getElementById('addAtBtn').addEventListener('click', () => {
+        const val = getCurrentValue();
+        if (val !== null) {
+            let idx = getCurrentIndex();
+            // se o índice é maior que o tamaño, insire ao final
+            if (idx > lista.size()) idx = lista.size();
+            lista.insertAt(val, idx);
+            renderLista();
+            itemValueInput.value = '';
+        }
+    });
+
+    document.getElementById('removeFirstBtn').addEventListener('click', () => {
+        if (lista.isEmpty()) {
+            alert('A lista xa está baleira');
+            return;
+        }
+        lista.removeFirst();
+        renderLista();
+    });
+
+    document.getElementById('removeLastBtn').addEventListener('click', () => {
+        if (lista.isEmpty()) {
+            alert('A lista xa está baleira');
+            return;
+        }
+        lista.removeLast();
+        renderLista();
+    });
+
+    document.getElementById('removeAtBtn').addEventListener('click', () => {
+        if (lista.isEmpty()) {
+            alert('A lista está baleira, non se pode eliminar');
+            return;
+        }
+        let idx = getCurrentIndex();
+        if (idx < 0 || idx >= lista.size()) {
+            alert(`Índice ${idx} inválido. A lista ten ${lista.size()} elementos (índices 0 a ${lista.size()-1})`);
+            return;
+        }
+        lista.removeAt(idx);
+        renderLista();
+    });
+
+    document.getElementById('getBtn').addEventListener('click', () => {
+        if (lista.isEmpty()) {
+            alert('Lista baleira, non hai elemento que consultar');
+            return;
+        }
+        let idx = getCurrentIndex();
+        const valor = lista.get(idx);
+        if (valor === null) {
+            alert(`Índice ${idx} fóra de rango. A lista ten ${lista.size()} elementos`);
+        } else {
+            alert(`Elemento no índice ${idx}: "${valor}"`);
+        }
+    });
+
+    document.getElementById('setBtn').addEventListener('click', () => {
+        if (lista.isEmpty()) {
+            alert('Lista baleira, non se pode modificar');
+            return;
+        }
+        let idx = getCurrentIndex();
+        if (idx < 0 || idx >= lista.size()) {
+            alert(`Índice ${idx} inválido. A lista ten ${lista.size()} elementos`);
+            return;
+        }
+        const novoVal = prompt(`Introduce o novo valor para o índice ${idx}:`, lista.get(idx));
+        if (novoVal !== null && novoVal.trim() !== '') {
+            lista.set(idx, novoVal.trim());
+            renderLista();
+        } else if (novoVal !== null && novoVal === '') {
+            lista.set(idx, '(baleiro)');
+            renderLista();
+        }
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+        if (confirm('⚠️ Baleirar toda a lista? Perderás todos os elementos.')) {
+            lista.clear();
+            renderLista();
+        }
+    });
+
+    // Inicialización: lista con algúns exemplos didácticos
+    lista.append('Estudar TAD');
+    lista.append('Facer exercicios');
+    lista.prepend('📌 Primeiro elemento');
+    lista.insertAt('Elemento intermedio', 2);
+    renderLista();
+    itemValueInput.value = '';
+    itemIndexInput.value = '0';
+</script>
+</body>
+</html>
